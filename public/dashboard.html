@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Techstore</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar Style */
+        .navbar-techstore {
+            background-color: #0f172a;
+            padding: 15px 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1.5rem;
+        }
+
+        /* Card Styles */
+        .card-dashboard {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            background: white;
+            height: 100%;
+            overflow: hidden;
+        }
+        .card-header-clean {
+            background: white;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 20px 25px;
+        }
+
+        /* Step Indicators */
+        .step-badge {
+            width: 32px;
+            height: 32px;
+            background: #e2e8f0;
+            color: #64748b;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 12px;
+            font-size: 0.9rem;
+        }
+        .step-badge.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Key Box */
+        .key-display {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            color: #334155;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        /* Table Style */
+        .table-custom thead th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 12px 15px;
+        }
+        .table-custom tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-techstore shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-cpu-fill me-2 text-primary"></i> 
+                <span class="text-white">Techstore</span>
+                <span class="badge bg-white text-dark ms-3 fw-normal" style="font-size: 0.7rem; opacity: 0.8;">CONSOLE</span>
+            </a>
+            
+            <button id="btnLogout" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="logout()">
+                <i class="bi bi-power me-1"></i> Keluar
+            </button>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        
+        <div class="card card-dashboard mb-4">
+            <div class="card-body d-flex align-items-center p-4">
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary me-3">
+                    <i class="bi bi-person-circle fs-3"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h5 class="fw-bold mb-0">Halo, <span id="userNameDisplay" class="text-primary">Loading...</span>!</h5>
+                    <small class="text-muted">Pemilik Toko: <span id="userStoreDisplay" class="fw-bold text-dark">...</span></small>
+                </div>
+                <div class="d-none d-md-block text-end">
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                        <i class="bi bi-wifi"></i> System Online
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            
+            <div class="col-md-4">
+                <div class="card card-dashboard">
+                    <div class="card-body text-center p-4 d-flex flex-column justify-content-center">
+                        <div class="mb-4">
+                            <span class="step-badge active">1</span>
+                            <span class="fw-bold text-dark">Akses API</span>
+                        </div>
+
+                        <div class="py-3">
+                            <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                                <i class="bi bi-shield-lock-fill fs-1 text-secondary"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">Kunci API Anda</h6>
+                            <p class="text-muted small">Wajib dimiliki untuk mengelola produk.</p>
+                        </div>
+                        
+                        <div id="keyAreaHidden">
+                            <button id="btnGenerate" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm" onclick="generateKey()">
+                                <i class="bi bi-magic me-2"></i> Generate Key (Otomatis)
+                            </button>
+                        </div>
+
+                        <div id="keyAreaShown" class="d-none w-100">
+                            <div class="key-display mb-3 text-break" id="displayKey">Loading...</div>
+                            <div class="alert alert-success py-2 mb-0 small rounded-3 fw-bold border-0 bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-check-circle-fill me-1"></i> Kunci Aktif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                
+                <div id="crudLocked" class="card card-dashboard text-center py-5">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <i class="bi bi-lock-fill text-muted display-1 mb-3 opacity-25"></i>
+                        <h4 class="fw-bold text-muted">Fitur Terkunci</h4>
+                        <p class="text-muted">Silakan generate API Key di panel sebelah kiri terlebih dahulu.</p>
+                    </div>
+                </div>
+
+                <div id="crudUnlocked" class="card card-dashboard d-none">
+                    <div class="card-header-clean d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="step-badge active">2</span>
+                            <span class="fw-bold text-dark">Manajemen Produk</span>
+                        </div>
+                        <button class="btn btn-light btn-sm rounded-pill text-muted border" onclick="loadProduk()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <div class="bg-light p-3 rounded-3 mb-4 border">
+                            <div class="mb-2 d-flex justify-content-between">
+                                <small class="fw-bold text-secondary text-uppercase" style="font-size: 0.75rem;">Form Input</small>
+                                <span id="labelMode" class="badge bg-secondary">Mode: Tambah Baru</span>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control" id="inputProduk" placeholder="Nama Produk (Cth: Laptop Gaming)">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-muted">Rp</span>
+                                        <input type="number" class="form-control" id="inputHarga" placeholder="Harga">
+                                    </div>
+                                </div>
+                                <div class="col-md-3 d-flex gap-2">
+                                    <button id="btnSimpan" class="btn btn-primary w-100 fw-bold" onclick="simpanProduk()">
+                                        <i class="bi bi-plus-lg"></i> Tambah
+                                    </button>
+                                    <button id="btnBatal" class="btn btn-outline-secondary d-none" onclick="batalEdit()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Produk</th>
+                                        <th>Harga</th>
+                                        <th class="text-end" style="width: 120px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelBody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api'; 
+        let currentUser = null; 
+        let isEdit = false;
+        let currentProductId = null;
+
+       
+        const sessionData = localStorage.getItem('user_session');
+        
+        if (!sessionData) {
+            alert("Sesi habis. Silakan login kembali.");
+            window.location.href = 'login.html';
+        } else {
+            currentUser = JSON.parse(sessionData);
+            initDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem('user_session');
+            window.location.href = 'login.html';
+        }
+
+    
+        function initDashboard() {
+            document.getElementById('userNameDisplay').innerText = currentUser.dev;
+            document.getElementById('userStoreDisplay').innerText = currentUser.toko;
+            checkKeyStatus();
+        }
+
+        function checkKeyStatus() {
+            if(currentUser.apiKey) {
+                document.getElementById('keyAreaHidden').classList.add('d-none');
+                document.getElementById('keyAreaShown').classList.remove('d-none');
+                document.getElementById('displayKey').innerText = currentUser.apiKey;
+                
+                document.getElementById('crudLocked').classList.add('d-none');
+                document.getElementById('crudUnlocked').classList.remove('d-none');
+                
+                loadProduk();
+            } else {
+                document.getElementById('keyAreaHidden').classList.remove('d-none');
+                document.getElementById('keyAreaShown').classList.add('d-none');
+                
+                document.getElementById('crudLocked').classList.remove('d-none');
+                document.getElementById('crudUnlocked').classList.add('d-none');
+            }
+        }
+
+    
+        async function generateKey() {
+            const btn = document.getElementById('btnGenerate');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/generate-key`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email: currentUser.email})
+                });
+                const result = await res.json();
+
+                if(res.ok) {
+                    currentUser.apiKey = result.apiKey;
+                    localStorage.setItem('user_session', JSON.stringify(currentUser)); // Update session
+                    alert("Berhasil! Kunci API Anda telah dibuat.");
+                    checkKeyStatus();
+                } else {
+                    alert("Gagal: " + result.message);
+                }
+            } catch(e) { console.error(e); alert("Gagal koneksi server"); } 
+            finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        
+        async function loadProduk() {
+            const tbody = document.getElementById('tabelBody');
+            tbody.innerHTML = "<tr><td colspan='3' class='text-center py-4 text-muted'>Memuat data...</td></tr>";
+
+            try {
+              
+                const res = await fetch(`${API_URL}/products`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': currentUser.apiKey 
+                    }
+                });
+
+                const products = await res.json();
+                tbody.innerHTML = "";
+                
+                if(products.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='3' class='text-center py-4 text-muted fst-italic'>Belum ada produk. Tambahkan di atas!</td></tr>";
+                } else {
+                    products.forEach(p => {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="fw-bold text-dark">${p.product_name}</td>
+                            <td class="text-primary fw-semibold">Rp ${new Intl.NumberFormat('id-ID').format(p.price)}</td>
+                            <td class="text-end">
+                                <button class="btn btn-warning btn-sm rounded-circle shadow-sm" style="width: 32px; height: 32px;" onclick="editMode(${p.id}, '${p.product_name}', '${p.price}')">
+                                    <i class="bi bi-pencil-fill" style="font-size: 0.8rem;"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm rounded-circle shadow-sm ms-1" style="width: 32px; height: 32px;" onclick="hapus(${p.id})">
+                                    <i class="bi bi-trash-fill" style="font-size: 0.8rem;"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch(e) { console.error(e); }
+        }
+
+    
+        async function simpanProduk() {
+            let nama = document.getElementById('inputProduk').value;
+            let harga = document.getElementById('inputHarga').value;
+            if(!nama || !harga) return alert("Mohon lengkapi nama dan harga produk!");
+
+            const payload = {
+                name: nama,
+                price: harga
+            };
+
+            try {
+                let url = `${API_URL}/products`;
+                let method = 'POST';
+
+                if(isEdit) {
+                    payload.id = currentProductId;
+                    method = 'PUT';
+                }
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': currentUser.apiKey 
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if(res.ok) {
+                    batalEdit();
+                    loadProduk();
+                } else {
+                    alert("Gagal menyimpan data.");
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function hapus(id) {
+            if(!confirm("Yakin ingin menghapus produk ini?")) return;
+            try {
+                
+                await fetch(`${API_URL}/products`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': currentUser.apiKey 
+                    },
+                    body: JSON.stringify({ id: id })
+                });
+                loadProduk();
+            } catch(e) { console.error(e); }
+        }
+
+    
+        function editMode(id, nama, harga) {
+            isEdit = true;
+            currentProductId = id;
+            document.getElementById('inputProduk').value = nama;
+            document.getElementById('inputHarga').value = harga;
+            
+            let btn = document.getElementById('btnSimpan');
+            btn.classList.replace('btn-primary', 'btn-success');
+            btn.innerHTML = "<i class='bi bi-check-lg'></i> Update";
+            
+            document.getElementById('btnBatal').classList.remove('d-none');
+            
+            const label = document.getElementById('labelMode');
+            label.innerText = "Mode: Edit Produk";
+            label.classList.replace('bg-secondary', 'bg-warning');
+            label.classList.add('text-dark');
+        }
+
+        function batalEdit() {
+            isEdit = false;
+            currentProductId = null;
+            document.getElementById('inputProduk').value = "";
+            document.getElementById('inputHarga').value = "";
+            
+            let btn = document.getElementById('btnSimpan');
+            btn.classList.replace('btn-success', 'btn-primary');
+            btn.innerHTML = "<i class='bi bi-plus-lg'></i> Tambah";
+            
+            document.getElementById('btnBatal').classList.add('d-none');
+            
+            const label = document.getElementById('labelMode');
+            label.innerText = "Mode: Tambah Baru";
+            label.classList.replace('bg-warning', 'bg-secondary');
+            label.classList.remove('text-dark');
+        }
+    </script>
+</body>
+</html>
